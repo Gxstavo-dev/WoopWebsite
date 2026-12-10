@@ -1,4 +1,7 @@
 ---
+import "../styles/index.css";
+import DivImage from "../components/image.astro";
+import Header from "../components/haader.astro";
 ---
 
 <html lang="en">
@@ -8,5 +11,8 @@
         <meta name="generator" content={Astro.generator} />
         <title>Woop</title>
     </head>
-    <body></body>
+    <body>
+        <Header />
+        <DivImage />
+    </body>
 </html>

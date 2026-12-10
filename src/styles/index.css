@@ -1,0 +1,82 @@
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    width: 100%;
+    height: 100vh;
+}
+
+.HeaderLogo {
+    width: 50px;
+    height: 100px;
+    position: fixed;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    top: 5%;
+    left: 50%;
+    transform: translate(-5%, -50%);
+    z-index: 11;
+    background-color: transparent;
+    opacity: 0.5;
+    transition: opacity 0.3s;
+}
+
+.HeaderLogo:hover {
+    opacity: 1;
+}
+
+.HeaderLogo .logo {
+    width: 20px;
+    height: 20px;
+    z-index: 11;
+}
+
+.HeaderLogo .AppName {
+    color: white;
+    font-size: 10px;
+    font-family: Verdana, Geneva, Tahoma, sans-serif;
+}
+
+.divImg {
+    width: 100%;
+    height: 100%;
+    background-image: url("src/assets/moukof.png");
+    background-repeat: no-repeat;
+    background-size: 100% auto;
+}
+
+.smokeImg {
+    z-index: 10;
+    width: 100%;
+    height: 100%;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background-color: black;
+    pointer-events: none;
+
+    --x: 50%;
+    --y: 50%;
+    --radio: 200px;
+
+    -webkit-mask-image: radial-gradient(
+        circle var(--radio) at var(--x) var(--y),
+        transparent 0%,
+        transparent 70%,
+        black 100%
+    );
+    mask-image: radial-gradient(
+        circle var(--radio) at var(--x) var(--y),
+        transparent 0%,
+        transparent 70%,
+        black 100%
+    );
+}

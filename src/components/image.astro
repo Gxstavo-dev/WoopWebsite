@@ -1,0 +1,14 @@
+---
+---
+
+<div class="divImg"></div>
+<div class="smokeImg"></div>
+
+<script>
+    const smoke = document.querySelector<HTMLElement>(".smokeImg");
+
+    document.addEventListener("mousemove", (e) => {
+        smoke?.style.setProperty("--x", e.clientX + "px");
+        smoke?.style.setProperty("--y", e.clientY + "px");
+    });
+</script>
