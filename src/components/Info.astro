@@ -10,11 +10,12 @@ function formatear(n: number) {
         : String(n);
 }
 
+const headers = import.meta.env.GITHUB_TOKEN
+    ? { Authorization: `Bearer ${import.meta.env.GITHUB_TOKEN}` }
+    : {};
+
 let estrellas = "0";
 try {
-    const headers = import.meta.env.GITHUB_TOKEN
-        ? { Authorization: `Bearer ${import.meta.env.GITHUB_TOKEN}` }
-        : {};
     const res = await fetch(`https://api.github.com/repos/${REPO}`, {
         headers,
     });
@@ -24,6 +25,23 @@ try {
     }
 } catch {
     // si falla, el build sigue con el valor por defecto
+}
+
+let downloadUrl = `https://github.com/${REPO}/releases/latest`;
+try {
+    const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {
+        headers,
+    });
+    if (res.ok) {
+        const release = await res.json();
+        const appImage = release.assets?.find(
+            (asset: { name: string }) =>
+                asset.name.endsWith(".AppImage"),
+        );
+        if (appImage) downloadUrl = appImage.browser_download_url;
+    }
+} catch {
+    // si falla, el boton apunta a la pagina de releases
 }
 ---
 
@@ -41,10 +59,10 @@ try {
     <div class="infoButtons">
         <a
             class="btn btn-primary"
-            href={`https://github.com/${REPO}/releases/latest`}
+            href={downloadUrl}
         >
             <img src={`${base}linux-mono.svg`} width="20px" />
-            Download for Linux
+            Download AppImage
         </a>
 
         <a
