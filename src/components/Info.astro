@@ -1,0 +1,61 @@
+---
+const REPO = "Gxstavo-dev/Woop";
+const base = import.meta.env.BASE_URL.endsWith("/")
+    ? import.meta.env.BASE_URL
+    : `${import.meta.env.BASE_URL}/`;
+
+function formatear(n: number) {
+    return n >= 1000
+        ? (n / 1000).toFixed(1).replace(/\.0$/, "") + "K"
+        : String(n);
+}
+
+let estrellas = "0";
+try {
+    const headers = import.meta.env.GITHUB_TOKEN
+        ? { Authorization: `Bearer ${import.meta.env.GITHUB_TOKEN}` }
+        : {};
+    const res = await fetch(`https://api.github.com/repos/${REPO}`, {
+        headers,
+    });
+    if (res.ok) {
+        const data = await res.json();
+        estrellas = formatear(data.stargazers_count);
+    }
+} catch {
+    // si falla, el build sigue con el valor por defecto
+}
+---
+
+<section class="info">
+    <div class="infoHeader">
+        <img
+            class="logo"
+            src={`${base}logoOG.svg`}
+            width="25px"
+            height="20px"
+        />
+        <h1>Job & Freelance Tracker</h1>
+    </div>
+
+    <div class="infoButtons">
+        <a
+            class="btn btn-primary"
+            href={`https://github.com/${REPO}/releases/latest`}
+        >
+            <img src={`${base}linux-mono.svg`} width="20px" />
+            Download for Linux
+        </a>
+
+        <a
+            class="btn btn-secondary"
+            href={`https://github.com/${REPO}`}
+            target="_blank"
+            rel="noopener"
+        >
+            <span>GitHub</span>
+            <span class="divider"></span>
+            <span class="stars">★ {estrellas}</span>
+        </a>
+    </div>
+</section>
