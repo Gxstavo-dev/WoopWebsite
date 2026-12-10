@@ -28,17 +28,25 @@ try {
 }
 
 let downloadUrl = `https://github.com/${REPO}/releases/latest`;
+let debUrl = "";
+let rpmUrl = "";
+let appImageUrl = "";
 try {
-    const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {
-        headers,
-    });
+    const res = await fetch(
+        `https://api.github.com/repos/${REPO}/releases/latest`,
+        { headers },
+    );
     if (res.ok) {
         const release = await res.json();
-        const appImage = release.assets?.find(
-            (asset: { name: string }) =>
-                asset.name.endsWith(".AppImage"),
-        );
-        if (appImage) downloadUrl = appImage.browser_download_url;
+        const assets: { name: string; browser_download_url: string }[] =
+            release.assets ?? [];
+        const find = (ext: string) =>
+            assets.find((asset) => asset.name.endsWith(ext))
+                ?.browser_download_url ?? "";
+        debUrl = find(".deb");
+        rpmUrl = find(".rpm");
+        appImageUrl = find(".AppImage");
+        downloadUrl = appImageUrl || downloadUrl;
     }
 } catch {
     // si falla, el boton apunta a la pagina de releases
@@ -58,11 +66,15 @@ try {
 
     <div class="infoButtons">
         <a
+            id="download-btn"
             class="btn btn-primary"
             href={downloadUrl}
+            data-deb={debUrl || undefined}
+            data-rpm={rpmUrl || undefined}
+            data-appimage={appImageUrl || undefined}
         >
             <img src={`${base}linux-mono.svg`} width="20px" />
-            Download AppImage
+            Download for Linux
         </a>
 
         <a
@@ -77,3 +89,31 @@ try {
         </a>
     </div>
 </section>
+
+<script>
+    const button = document.querySelector<HTMLAnchorElement>("#download-btn");
+    if (button) {
+        const ua = navigator.userAgent.toLowerCase();
+        const isLinux = ua.includes("linux") && !ua.includes("android");
+
+        let target = "appimage";
+        if (isLinux) {
+            if (
+                /(ubuntu|debian|mint|pop!_?os|kali|elementary|zorin|raspbian|parrot)/.test(
+                    ua,
+                )
+            ) {
+                target = "deb";
+            } else if (
+                /(fedora|red hat|rhel|centos|suse|opensuse|rocky|alma|mandriva|mageia)/.test(
+                    ua,
+                )
+            ) {
+                target = "rpm";
+            }
+        }
+
+        const url = button.dataset[target];
+        if (url) button.href = url;
+    }
+</script>
