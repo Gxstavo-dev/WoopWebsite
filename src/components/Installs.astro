@@ -1,0 +1,113 @@
+---
+const REPO = "Gxstavo-dev/Woop";
+const releasesUrl = `https://github.com/${REPO}/releases/latest`;
+
+const headers = import.meta.env.GITHUB_TOKEN
+    ? { Authorization: `Bearer ${import.meta.env.GITHUB_TOKEN}` }
+    : {};
+
+const assets: { name: string; browser_download_url: string }[] = [];
+try {
+    const res = await fetch(
+        `https://api.github.com/repos/${REPO}/releases/latest`,
+        { headers },
+    );
+    if (res.ok) {
+        const release = await res.json();
+        assets.push(...(release.assets ?? []));
+    }
+} catch {
+    // si falla, los enlaces apuntan a la pagina de releases
+}
+
+const findAsset = (ext: string) =>
+    assets.find((asset) => asset.name.endsWith(ext))
+        ?.browser_download_url ?? releasesUrl;
+
+const formatos = [
+    { nombre: ".rpm", href: findAsset(".rpm") },
+    { nombre: ".deb", href: findAsset(".deb") },
+    { nombre: ".AppImage", href: findAsset(".AppImage") },
+];
+---
+
+<footer class="installs">
+    <p class="label">Available for</p>
+
+    <ul class="formats">
+        {formatos.map((f) => (
+            <li>
+                <a href={f.href} target="_blank" rel="noopener">
+                    <svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                    >
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="7 10 12 15 17 10" />
+                        <line x1="12" y1="15" x2="12" y2="3" />
+                    </svg>
+                    <span>{f.nombre}</span>
+                </a>
+            </li>
+        ))}
+    </ul>
+</footer>
+
+<style>
+    .installs {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 11; /* encima de la cortina (10) */
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+        padding: 1rem;
+        pointer-events: none; /* deja pasar el mouse a la linterna */
+    }
+
+    .label {
+        margin: 0;
+        font-family: system-ui, sans-serif;
+        font-size: 0.65rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.45);
+    }
+
+    .formats {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 1.8rem;
+    }
+
+    .formats a {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-family: system-ui, sans-serif;
+        font-size: 0.8rem;
+        color: rgba(255, 255, 255, 0.6);
+        text-decoration: none;
+        pointer-events: auto; /* los links sí reciben clics */
+        transition: color 0.2s;
+    }
+
+    .formats a:hover,
+    .formats a:focus-visible {
+        color: white;
+    }
+</style>
